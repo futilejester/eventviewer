@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EventFlow — Bulk Seed</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f2eb; --bg2: #edeae0; --ink: #1a1814; --ink2: #6b6760; --ink3: #a8a49e;
+    --accent: #c84b2f; --border: #d8d4ca; --success: #2d7a4f; --success-bg: #e8f5ee;
+  }
+  body { background: var(--bg); color: var(--ink); font-family: 'DM Sans', sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { width: 100%; max-width: 560px; background: #fffefb; border: 1px solid var(--border);
+    border-radius: 2px; box-shadow: 4px 4px 0 var(--border), 8px 8px 0 var(--bg2); }
+  .card-header { padding: 20px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 8px; }
+  .logo-mark { width: 28px; height: 28px; background: var(--accent); border-radius: 2px;
+    display: flex; align-items: center; justify-content: center; color: white;
+    font-family: 'DM Mono', monospace; font-size: 14px; }
+  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+  .badge { font-family: 'DM Mono', monospace; font-size: 10px; padding: 3px 8px;
+    border-radius: 2px; background: var(--bg2); color: var(--ink2); border: 1px solid var(--border); }
+  .body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+  label { font-size: 11px; font-weight: 500; font-family: 'DM Mono', monospace;
+    color: var(--ink2); letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 5px; }
+  input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 2px;
+    padding: 9px 12px; font-size: 13px; font-family: 'DM Mono', monospace; color: var(--ink);
+    outline: none; transition: border-color 0.15s; }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,75,47,0.1); }
+  input::placeholder { color: var(--ink3); }
+  .btn { width: 100%; background: var(--accent); color: white; border: none; border-radius: 2px;
+    padding: 12px; font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: background 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn:hover:not(:disabled) { background: #e8633f; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .progress-wrap { display: none; flex-direction: column; gap: 8px; }
+  .progress-bar-bg { height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-bar { height: 100%; background: var(--accent); border-radius: 3px; width: 0%; transition: width 0.3s ease; }
+  .progress-label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink2); text-align: center; }
+  .log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .log-item { display: flex; align-items: center; gap: 8px; font-size: 12px;
+    font-family: 'DM Mono', monospace; padding: 5px 10px; border-radius: 2px;
+    background: var(--bg2); border: 1px solid var(--border); animation: fadeIn 0.15s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot.ok  { background: var(--success); }
+  .dot.err { background: var(--accent); }
+  .log-emoji { font-size: 14px; flex-shrink: 0; }
+  .log-title { flex: 1; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .log-status { color: var(--ink3); font-size: 10px; flex-shrink: 0; }
+  .done-msg { text-align: center; padding: 12px; background: var(--success-bg);
+    border: 1px solid #a8d5bc; border-radius: 2px; color: var(--success);
+    font-weight: 600; font-size: 14px; display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-header">
+    <div class="logo">
+      <div class="logo-mark">⬡</div>
+      <span class="logo-text">EventFlow</span>
+    </div>
+    <span class="badge">BULK SEED</span>
+  </div>
+  <div class="body">
+    <div>
+      <label>API URL</label>
+      <input type="url" id="apiUrl" placeholder="https://your-app.vercel.app" />
+    </div>
+    <div>
+      <label>API Key</label>
+      <input type="password" id="apiKey" placeholder="ef_••••••••••••••••" />
+    </div>
+    <button class="btn" id="sendBtn" onclick="sendAll()">
+      🛒 Send 20 Grocery Orders
+    </button>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar-bg"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 20</div>
+    </div>
+    <div class="log" id="log"></div>
+    <div class="done-msg" id="doneMsg">✓ All 20 orders sent! Check your dashboard.</div>
+  </div>
+</div>
+
+<script>
+const events = [
+  { channel:"orders", title:"Organic Sourdough Bread",       description:"Qty: 2 loaves — £3.49 each — Total: £6.98",                        emoji:"🍞", tags:["🗄️ cupboard","organic","bakery"] },
+  { channel:"orders", title:"Whole Milk (6 pints)",           description:"Qty: 1 — £1.89 — Best before: 3 days",                              emoji:"🥛", tags:["❄️ fridge","dairy"] },
+  { channel:"orders", title:"British Strawberries",           description:"Qty: 3 punnets — £2.00 each — Total: £6.00",                        emoji:"🍓", tags:["🌿 fresh","seasonal","fruit"] },
+  { channel:"orders", title:"Free Range Eggs (12 pack)",      description:"Qty: 2 packs — £3.25 each — Total: £6.50",                          emoji:"🥚", tags:["❄️ fridge","free-range","protein"] },
+  { channel:"orders", title:"Tinned Chopped Tomatoes",        description:"Qty: 6 tins — £0.65 each — Total: £3.90",                           emoji:"🥫", tags:["🗄️ cupboard","pantry-staple"] },
+  { channel:"orders", title:"Baby Spinach",                   description:"Qty: 2 bags — £1.50 each — Total: £3.00",                           emoji:"🥬", tags:["🌿 fresh","salad","vegetables"] },
+  { channel:"orders", title:"Smoked Salmon Fillets",          description:"Qty: 1 pack (4 fillets) — £5.50 — Sustainably sourced",             emoji:"🐟", tags:["❄️ fridge","fish","protein"] },
+  { channel:"orders", title:"Extra Virgin Olive Oil (500ml)", description:"Qty: 2 bottles — £4.99 each — Total: £9.98",                        emoji:"🫙", tags:["🗄️ cupboard","cooking-oil","pantry-staple"] },
+  { channel:"orders", title:"Vine Tomatoes",                  description:"Qty: 4 packs — £1.20 each — Total: £4.80",                          emoji:"🍅", tags:["🌿 fresh","vegetables","salad"] },
+  { channel:"orders", title:"Greek Yoghurt (500g)",           description:"Qty: 3 tubs — £2.10 each — Total: £6.30",                           emoji:"🥣", tags:["❄️ fridge","dairy","breakfast"] },
+  { channel:"orders", title:"Basmati Rice (2kg)",             description:"Qty: 1 bag — £3.20 — Long grain, easy cook",                        emoji:"🍚", tags:["🗄️ cupboard","grains","pantry-staple"] },
+  { channel:"orders", title:"Tenderstem Broccoli",            description:"Qty: 3 packs — £1.80 each — Total: £5.40",                          emoji:"🥦", tags:["🌿 fresh","vegetables","superfood"] },
+  { channel:"orders", title:"Cheddar Cheese (400g)",          description:"Qty: 2 blocks — £3.75 each — Total: £7.50 — Mature",                emoji:"🧀", tags:["❄️ fridge","dairy","cheese"] },
+  { channel:"orders", title:"Pasta (Penne, 500g)",            description:"Qty: 4 bags — £1.10 each — Total: £4.40",                           emoji:"🍝", tags:["🗄️ cupboard","grains","pantry-staple"] },
+  { channel:"orders", title:"Avocados",                       description:"Qty: 6 (ripe & ready) — £0.75 each — Total: £4.50",                 emoji:"🥑", tags:["🌿 fresh","fruit","healthy-fats"] },
+  { channel:"orders", title:"Unsalted Butter (250g)",         description:"Qty: 4 blocks — £1.95 each — Total: £7.80",                         emoji:"🧈", tags:["❄️ fridge","dairy","baking"] },
+  { channel:"orders", title:"Baked Beans (4 pack)",           description:"Qty: 2 multipacks — £2.50 each — Total: £5.00",                     emoji:"🫘", tags:["🗄️ cupboard","pantry-staple","protein"] },
+  { channel:"orders", title:"Bananas (bunch of 6)",           description:"Qty: 2 bunches — £0.99 each — Total: £1.98",                        emoji:"🍌", tags:["🌿 fresh","fruit","snack"] },
+  { channel:"orders", title:"Orange Juice (1 litre, fresh)",  description:"Qty: 3 cartons — £2.20 each — Total: £6.60 — Not from concentrate", emoji:"🍊", tags:["❄️ fridge","drinks","breakfast"] },
+  { channel:"orders", title:"Chicken Breast Fillets (700g)",  description:"Qty: 2 packs — £5.25 each — Total: £10.50 — British, outdoor reared",emoji:"🍗", tags:["❄️ fridge","meat","protein"] },
+]
+
+window.addEventListener('load', () => {
+  document.getElementById('apiUrl').value = localStorage.getItem('ef_url') || ''
+  document.getElementById('apiKey').value = localStorage.getItem('ef_key') || ''
+})
+
+function addLog(ok, emoji, title, status) {
+  const item = document.createElement('div')
+  item.className = 'log-item'
+  item.innerHTML = `<div class="dot ${ok ? 'ok' : 'err'}"></div><span class="log-emoji">${emoji}</span><span class="log-title">${title}</span><span class="log-status">${status}</span>`
+  document.getElementById('log').appendChild(item)
+  item.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+}
+
+async function sendAll() {
+  const url    = document.getElementById('apiUrl').value.trim().replace(/\/$/, '')
+  const apiKey = document.getElementById('apiKey').value.trim()
+  if (!url || !apiKey) { alert('Please enter your API URL and API Key first.'); return }
+
+  localStorage.setItem('ef_url', url)
+  localStorage.setItem('ef_key', apiKey)
+
+  document.getElementById('sendBtn').disabled = true
+  document.getElementById('progressWrap').style.display = 'flex'
+  document.getElementById('doneMsg').style.display = 'none'
+  document.getElementById('log').innerHTML = ''
+
+  let sent = 0
+  for (const event of events) {
+    try {
+      const res = await fetch(`${url}/api/events`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Api-Key': apiKey },
+        body: JSON.stringify(event),
+      })
+      const ok = res.ok
+      sent++
+      addLog(ok, event.emoji, event.title, ok ? '201 created' : `${res.status} error`)
+    } catch (e) {
+      addLog(false, event.emoji, event.title, 'network error')
+    }
+    // Small delay so events appear spread out on the timeline chart
+    await new Promise(r => setTimeout(r, 300))
+    const pct = Math.round((sent / events.length) * 100)
+    document.getElementById('progressBar').style.width = pct + '%'
+    document.getElementById('progressLabel').textContent = `${sent} / ${events.length}`
+  }
+
+  document.getElementById('sendBtn').disabled = false
+  document.getElementById('doneMsg').style.display = 'block'
+}
+</script>
+</body>
+</html>

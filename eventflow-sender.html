@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EventFlow — Send Event</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #f5f2eb;
+    --bg2:      #edeae0;
+    --ink:      #1a1814;
+    --ink2:     #6b6760;
+    --ink3:     #a8a49e;
+    --accent:   #c84b2f;
+    --accent2:  #e8633f;
+    --border:   #d8d4ca;
+    --success:  #2d7a4f;
+    --success-bg: #e8f5ee;
+    --error-bg: #fdf0ed;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  /* Subtle grain texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+    background: #fffefb;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    box-shadow: 4px 4px 0 var(--border), 8px 8px 0 var(--bg2);
+  }
+
+  .card-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-mark {
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--ink);
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    background: var(--bg2);
+    color: var(--ink2);
+    border: 1px solid var(--border);
+    letter-spacing: 0.05em;
+  }
+
+  .card-body {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  label {
+    font-size: 11px;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+    color: var(--ink2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  label .req {
+    color: var(--accent);
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200, 75, 47, 0.1);
+    background: #fffefb;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--ink3);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 72px;
+    line-height: 1.5;
+  }
+
+  .select-wrapper {
+    position: relative;
+  }
+
+  .select-wrapper::after {
+    content: '▾';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink2);
+    font-size: 12px;
+    pointer-events: none;
+  }
+
+  select { cursor: pointer; padding-right: 32px; }
+
+  /* Tags input */
+  .tags-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 7px 10px;
+    min-height: 40px;
+    cursor: text;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .tags-wrapper:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200, 75, 47, 0.1);
+    background: #fffefb;
+  }
+
+  .tag-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--accent);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+
+  .tag-chip button {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .tag-chip button:hover { color: white; }
+
+  .tags-input {
+    flex: 1;
+    min-width: 80px;
+    background: none;
+    border: none;
+    outline: none;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    padding: 2px 2px;
+    box-shadow: none !important;
+  }
+
+  .tags-hint {
+    font-size: 10px;
+    color: var(--ink3);
+    font-family: 'DM Mono', monospace;
+    margin-top: 2px;
+  }
+
+  /* Config section */
+  .config-section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .config-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--ink2);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .config-section input {
+    background: #fffefb;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+
+  /* Submit button */
+  .submit-btn {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 2px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: -0.1px;
+    box-shadow: 2px 2px 0 rgba(200,75,47,0.3);
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    background: var(--accent2);
+    transform: translateY(-1px);
+    box-shadow: 3px 3px 0 rgba(200,75,47,0.3);
+  }
+
+  .submit-btn:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 1px 1px 0 rgba(200,75,47,0.3);
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Toast */
+  .toast {
+    margin: 0 28px 24px;
+    padding: 12px 16px;
+    border-radius: 2px;
+    font-size: 13px;
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    animation: slideIn 0.2s ease-out;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .toast.success {
+    display: flex;
+    background: var(--success-bg);
+    border: 1px solid #a8d5bc;
+    color: var(--success);
+  }
+
+  .toast.error {
+    display: flex;
+    background: var(--error-bg);
+    border: 1px solid #f0bdb1;
+    color: var(--accent);
+  }
+
+  .toast-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+  .toast-body { flex: 1; line-height: 1.4; }
+  .toast-title { font-weight: 600; display: block; margin-bottom: 1px; }
+  .toast-sub { font-family: 'DM Mono', monospace; font-size: 11px; opacity: 0.8; word-break: break-all; }
+
+  /* Recent events log */
+  .log-section {
+    border-top: 1px solid var(--border);
+    padding: 16px 28px 24px;
+  }
+
+  .log-header {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--ink3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .log-empty {
+    font-size: 12px;
+    color: var(--ink3);
+    font-family: 'DM Mono', monospace;
+    text-align: center;
+    padding: 12px 0;
+  }
+
+  .log-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .log-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--ink2);
+    padding: 6px 10px;
+    background: var(--bg2);
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    animation: slideIn 0.2s ease-out;
+  }
+
+  .log-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .log-dot.ok  { background: var(--success); }
+  .log-dot.err { background: var(--accent); }
+
+  .log-channel {
+    background: var(--accent);
+    color: white;
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .log-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .log-time  { color: var(--ink3); font-size: 10px; flex-shrink: 0; }
+
+  /* Emoji picker */
+  .emoji-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .emoji-btn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.1s, background 0.1s;
+  }
+
+  .emoji-btn:hover { border-color: var(--accent); background: #fffefb; }
+  .emoji-btn.selected { border-color: var(--accent); background: rgba(200,75,47,0.08); box-shadow: 0 0 0 2px rgba(200,75,47,0.15); }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <!-- Header -->
+  <div class="card-header">
+    <div class="logo">
+      <div class="logo-mark">⬡</div>
+      <span class="logo-text">EventFlow</span>
+    </div>
+    <span class="badge">SEND EVENT</span>
+  </div>
+
+  <!-- Config -->
+  <div class="card-body" style="padding-bottom: 12px;">
+    <div class="config-section">
+      <div class="config-label">Connection</div>
+      <div class="field">
+        <label>API URL <span class="req">*</span></label>
+        <input type="url" id="apiUrl" placeholder="https://your-app.vercel.app" />
+      </div>
+      <div class="field">
+        <label>API Key <span class="req">*</span></label>
+        <input type="password" id="apiKey" placeholder="ef_••••••••••••••••••••••••••••••••••••••••••••••••" />
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Event fields -->
+    <div class="field-row">
+      <div class="field">
+        <label>Channel <span class="req">*</span></label>
+        <div class="select-wrapper">
+          <select id="channel">
+            <option value="deploys">deploys</option>
+            <option value="orders">orders</option>
+            <option value="signups">signups</option>
+            <option value="payments">payments</option>
+            <option value="errors">errors</option>
+            <option value="alerts">alerts</option>
+            <option value="custom">custom…</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" id="customChannelField" style="display:none;">
+        <label>Custom channel</label>
+        <input type="text" id="customChannel" placeholder="my-channel" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Title <span class="req">*</span></label>
+      <input type="text" id="title" placeholder="Something happened…" />
+    </div>
+
+    <div class="field">
+      <label>Description</label>
+      <textarea id="description" placeholder="Optional details about the event…"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Emoji</label>
+      <div class="emoji-row" id="emojiPicker">
+        <button class="emoji-btn selected" data-emoji="🚀" onclick="selectEmoji(this)">🚀</button>
+        <button class="emoji-btn" data-emoji="✅" onclick="selectEmoji(this)">✅</button>
+        <button class="emoji-btn" data-emoji="❌" onclick="selectEmoji(this)">❌</button>
+        <button class="emoji-btn" data-emoji="⚠️" onclick="selectEmoji(this)">⚠️</button>
+        <button class="emoji-btn" data-emoji="💳" onclick="selectEmoji(this)">💳</button>
+        <button class="emoji-btn" data-emoji="👤" onclick="selectEmoji(this)">👤</button>
+        <button class="emoji-btn" data-emoji="📦" onclick="selectEmoji(this)">📦</button>
+        <button class="emoji-btn" data-emoji="🔔" onclick="selectEmoji(this)">🔔</button>
+        <button class="emoji-btn" data-emoji="🐛" onclick="selectEmoji(this)">🐛</button>
+        <button class="emoji-btn" data-emoji="⚡" onclick="selectEmoji(this)">⚡</button>
+        <button class="emoji-btn" data-emoji="🎉" onclick="selectEmoji(this)">🎉</button>
+        <button class="emoji-btn" data-emoji="" onclick="selectEmoji(this)" title="None">∅</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Tags</label>
+      <div class="tags-wrapper" id="tagsWrapper" onclick="document.getElementById('tagInput').focus()">
+        <input class="tags-input" id="tagInput" placeholder="type and press Enter…"
+          onkeydown="handleTagInput(event)" />
+      </div>
+      <span class="tags-hint">Press Enter or comma to add a tag</span>
+    </div>
+
+    <button class="submit-btn" id="sendBtn" onclick="sendEvent()">
+      <div class="spinner" id="spinner"></div>
+      <span id="btnText">Send Event</span>
+    </button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <span class="toast-icon" id="toastIcon"></span>
+    <div class="toast-body">
+      <span class="toast-title" id="toastTitle"></span>
+      <span class="toast-sub" id="toastSub"></span>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="log-section">
+    <div class="log-header">Recent sends</div>
+    <div id="logEmpty" class="log-empty">No events sent yet</div>
+    <div class="log-list" id="logList"></div>
+  </div>
+</div>
+
+<script>
+  // ── Persist config ─────────────────────────────────────────────────────────
+  const $ = id => document.getElementById(id)
+
+  window.addEventListener('load', () => {
+    $('apiUrl').value = localStorage.getItem('ef_url') || ''
+    $('apiKey').value = localStorage.getItem('ef_key') || ''
+  })
+
+  $('apiUrl').addEventListener('change', () => localStorage.setItem('ef_url', $('apiUrl').value.trim()))
+  $('apiKey').addEventListener('change', () => localStorage.setItem('ef_key', $('apiKey').value.trim()))
+
+  // ── Channel select ─────────────────────────────────────────────────────────
+  $('channel').addEventListener('change', function () {
+    $('customChannelField').style.display = this.value === 'custom' ? 'flex' : 'none'
+    if (this.value === 'custom') $('customChannel').focus()
+  })
+
+  // ── Emoji picker ───────────────────────────────────────────────────────────
+  let selectedEmoji = '🚀'
+
+  function selectEmoji(btn) {
+    document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'))
+    btn.classList.add('selected')
+    selectedEmoji = btn.dataset.emoji
+  }
+
+  // ── Tags ───────────────────────────────────────────────────────────────────
+  let tags = []
+
+  function handleTagInput(e) {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault()
+      const val = e.target.value.replace(/,/g, '').trim().toLowerCase()
+      if (val && !tags.includes(val)) addTag(val)
+      e.target.value = ''
+    } else if (e.key === 'Backspace' && e.target.value === '' && tags.length) {
+      removeTag(tags[tags.length - 1])
+    }
+  }
+
+  function addTag(val) {
+    tags.push(val)
+    const chip = document.createElement('div')
+    chip.className = 'tag-chip'
+    chip.id = 'tag-' + val
+    chip.innerHTML = `${val}<button onclick="removeTag('${val}')" title="Remove">×</button>`
+    $('tagsWrapper').insertBefore(chip, $('tagInput'))
+  }
+
+  function removeTag(val) {
+    tags = tags.filter(t => t !== val)
+    const el = $('tag-' + val)
+    if (el) el.remove()
+  }
+
+  // ── Send event ─────────────────────────────────────────────────────────────
+  async function sendEvent() {
+    const url    = $('apiUrl').value.trim().replace(/\/$/, '')
+    const apiKey = $('apiKey').value.trim()
+    const ch     = $('channel').value === 'custom' ? $('customChannel').value.trim() : $('channel').value
+    const title  = $('title').value.trim()
+    const desc   = $('description').value.trim()
+
+    if (!url)    return showToast('error', 'Missing API URL', 'Enter your Vercel URL above')
+    if (!apiKey) return showToast('error', 'Missing API Key', 'Enter your ef_… key above')
+    if (!ch)     return showToast('error', 'Missing channel', 'Choose or type a channel')
+    if (!title)  return showToast('error', 'Missing title', 'Title is required')
+
+    setLoading(true)
+    hideToast()
+
+    const body = {
+      channel: ch,
+      title,
+      ...(desc && { description: desc }),
+      ...(selectedEmoji && { emoji: selectedEmoji }),
+      ...(tags.length && { tags }),
+    }
+
+    try {
+      const res = await fetch(`${url}/api/events`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Api-Key': apiKey,
+        },
+        body: JSON.stringify(body),
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        showToast('success', 'Event sent!', `id: ${data.event?.id ?? '—'}`)
+        addLogItem(true, ch, title)
+        $('title').value = ''
+        $('description').value = ''
+      } else {
+        showToast('error', 'API error ' + res.status, data.error || JSON.stringify(data))
+        addLogItem(false, ch, title)
+      }
+    } catch (err) {
+      showToast('error', 'Network error', err.message)
+      addLogItem(false, ch, title)
+    }
+
+    setLoading(false)
+  }
+
+  // ── UI helpers ─────────────────────────────────────────────────────────────
+  function setLoading(on) {
+    $('sendBtn').disabled = on
+    $('spinner').style.display = on ? 'block' : 'none'
+    $('btnText').textContent = on ? 'Sending…' : 'Send Event'
+  }
+
+  function showToast(type, title, sub) {
+    const t = $('toast')
+    t.className = 'toast ' + type
+    $('toastIcon').textContent = type === 'success' ? '✓' : '✕'
+    $('toastTitle').textContent = title
+    $('toastSub').textContent = sub
+    // re-trigger animation
+    t.style.animation = 'none'
+    t.offsetHeight
+    t.style.animation = ''
+  }
+
+  function hideToast() {
+    $('toast').className = 'toast'
+  }
+
+  function addLogItem(ok, channel, title) {
+    $('logEmpty').style.display = 'none'
+    const item = document.createElement('div')
+    item.className = 'log-item'
+    const now = new Date()
+    const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    item.innerHTML = `
+      <div class="log-dot ${ok ? 'ok' : 'err'}"></div>
+      <span class="log-channel">${channel}</span>
+      <span class="log-title">${title}</span>
+      <span class="log-time">${time}</span>
+    `
+    $('logList').prepend(item)
+    // Keep max 8 items
+    const items = $('logList').querySelectorAll('.log-item')
+    if (items.length > 8) items[items.length - 1].remove()
+  }
+
+  // Allow Ctrl+Enter to submit
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') sendEvent()
+  })
+</script>
+</body>
+</html>

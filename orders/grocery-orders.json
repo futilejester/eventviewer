@@ -1,0 +1,142 @@
+[
+  {
+    "channel": "orders",
+    "title": "Organic Sourdough Bread",
+    "description": "Qty: 2 loaves — £3.49 each — Total: £6.98",
+    "emoji": "🍞",
+    "tags": ["🗄️ cupboard", "organic", "bakery"]
+  },
+  {
+    "channel": "orders",
+    "title": "Whole Milk (6 pints)",
+    "description": "Qty: 1 — £1.89 — Best before: 3 days",
+    "emoji": "🥛",
+    "tags": ["❄️ fridge", "dairy"]
+  },
+  {
+    "channel": "orders",
+    "title": "British Strawberries",
+    "description": "Qty: 3 punnets — £2.00 each — Total: £6.00",
+    "emoji": "🍓",
+    "tags": ["🌿 fresh", "seasonal", "fruit"]
+  },
+  {
+    "channel": "orders",
+    "title": "Free Range Eggs (12 pack)",
+    "description": "Qty: 2 packs — £3.25 each — Total: £6.50",
+    "emoji": "🥚",
+    "tags": ["❄️ fridge", "free-range", "protein"]
+  },
+  {
+    "channel": "orders",
+    "title": "Tinned Chopped Tomatoes",
+    "description": "Qty: 6 tins — £0.65 each — Total: £3.90",
+    "emoji": "🥫",
+    "tags": ["🗄️ cupboard", "pantry-staple"]
+  },
+  {
+    "channel": "orders",
+    "title": "Baby Spinach",
+    "description": "Qty: 2 bags — £1.50 each — Total: £3.00",
+    "emoji": "🥬",
+    "tags": ["🌿 fresh", "salad", "vegetables"]
+  },
+  {
+    "channel": "orders",
+    "title": "Smoked Salmon Fillets",
+    "description": "Qty: 1 pack (4 fillets) — £5.50 — Sustainably sourced",
+    "emoji": "🐟",
+    "tags": ["❄️ fridge", "fish", "protein"]
+  },
+  {
+    "channel": "orders",
+    "title": "Extra Virgin Olive Oil (500ml)",
+    "description": "Qty: 2 bottles — £4.99 each — Total: £9.98",
+    "emoji": "🫙",
+    "tags": ["🗄️ cupboard", "cooking-oil", "pantry-staple"]
+  },
+  {
+    "channel": "orders",
+    "title": "Vine Tomatoes",
+    "description": "Qty: 4 packs — £1.20 each — Total: £4.80",
+    "emoji": "🍅",
+    "tags": ["🌿 fresh", "vegetables", "salad"]
+  },
+  {
+    "channel": "orders",
+    "title": "Greek Yoghurt (500g)",
+    "description": "Qty: 3 tubs — £2.10 each — Total: £6.30",
+    "emoji": "🥣",
+    "tags": ["❄️ fridge", "dairy", "breakfast"]
+  },
+  {
+    "channel": "orders",
+    "title": "Basmati Rice (2kg)",
+    "description": "Qty: 1 bag — £3.20 — Long grain, easy cook",
+    "emoji": "🍚",
+    "tags": ["🗄️ cupboard", "grains", "pantry-staple"]
+  },
+  {
+    "channel": "orders",
+    "title": "Tenderstem Broccoli",
+    "description": "Qty: 3 packs — £1.80 each — Total: £5.40",
+    "emoji": "🥦",
+    "tags": ["🌿 fresh", "vegetables", "superfood"]
+  },
+  {
+    "channel": "orders",
+    "title": "Cheddar Cheese (400g)",
+    "description": "Qty: 2 blocks — £3.75 each — Total: £7.50 — Mature",
+    "emoji": "🧀",
+    "tags": ["❄️ fridge", "dairy", "cheese"]
+  },
+  {
+    "channel": "orders",
+    "title": "Pasta (Penne, 500g)",
+    "description": "Qty: 4 bags — £1.10 each — Total: £4.40",
+    "emoji": "🍝",
+    "tags": ["🗄️ cupboard", "grains", "pantry-staple"]
+  },
+  {
+    "channel": "orders",
+    "title": "Avocados",
+    "description": "Qty: 6 (ripe & ready) — £0.75 each — Total: £4.50",
+    "emoji": "🥑",
+    "tags": ["🌿 fresh", "fruit", "healthy-fats"]
+  },
+  {
+    "channel": "orders",
+    "title": "Unsalted Butter (250g)",
+    "description": "Qty: 4 blocks — £1.95 each — Total: £7.80",
+    "emoji": "🧈",
+    "tags": ["❄️ fridge", "dairy", "baking"]
+  },
+  {
+    "channel": "orders",
+    "title": "Baked Beans (4 pack)",
+    "description": "Qty: 2 multipacks — £2.50 each — Total: £5.00",
+    "emoji": "🫘",
+    "tags": ["🗄️ cupboard", "pantry-staple", "protein"]
+  },
+  {
+    "channel": "orders",
+    "title": "Bananas (bunch of 6)",
+    "description": "Qty: 2 bunches — £0.99 each — Total: £1.98",
+    "emoji": "🍌",
+    "tags": ["🌿 fresh", "fruit", "snack"]
+  },
+  {
+    "channel": "orders",
+    "title": "Orange Juice (1 litre, fresh)",
+    "description": "Qty: 3 cartons — £2.20 each — Total: £6.60 — Not from concentrate",
+    "emoji": "🍊",
+    "tags": ["❄️ fridge", "drinks", "breakfast"]
+  },
+  {
+    "channel": "orders",
+    "title": "Chicken Breast Fillets (700g)",
+    "description": "Qty: 2 packs — £5.25 each — Total: £10.50 — British, outdoor reared",
+    "emoji": "🍗",
+    "tags": ["❄️ fridge", "meat", "protein"]
+  }
+]
